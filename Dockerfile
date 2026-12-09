@@ -1,5 +1,12 @@
 FROM linuxserver/webtop:debian-kde-f57a7505-ls209
 
+# Debian's security update reaches apt before LinuxServer's weekly rebuild does, so take it here
+# (DSA-6681-1, Chromium 156.0.8078.129). The package brings its own launcher back, so point it at
+# LinuxServer's wrapper again, as their Dockerfile does: without the wrapper's --no-sandbox
+# Chromium can't start in a container.
+RUN apt-get update && apt-get install -y --only-upgrade chromium chromium-common chromium-l10n && rm -rf /var/lib/apt/lists/* \
+ && sed -i 's#^Exec=[^ ]*#Exec=/usr/local/bin/wrapped-chromium#g' /usr/share/applications/chromium.desktop
+
 # Upstream starts Xvfb with a 15360x8640 screen, which pins ~600 MB for the
 # framebuffer alone and OOM-kills the desktop on Railway's 512 MB Trial plan.
 # 4K is plenty; Selkies still resizes the desktop to the browser window.
