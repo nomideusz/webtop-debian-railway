@@ -32,7 +32,7 @@ Notes and limits:
 
 - Keep the login strong: the password gate is the whole security model for a desktop with sudo.
 - Only `/config` (the home directory) persists. Packages installed with `apt` live outside it and are gone after a redeploy; reinstall them or keep a setup script in your home.
-- Rendering is CPU-based (no GPU on Railway). Fine for desktop apps and light video; not for 3D or heavy media work.
+- Rendering is CPU-based (no GPU on Railway). Fine for desktop apps and light video; not for 3D or heavy media work. To save memory, Plasma draws with Qt's software renderer and window effects and animations are off; turn effects back on in System Settings > Window Management > Desktop Effects.
 - KDE Plasma needs at least 1 GB. On a 512 MB service (Railway's Free plan) the panel and desktop shell are killed for lack of memory and you get a black screen, so the template shows a page saying so instead of starting it. 1 GB runs it; give it 2 GB if you run a browser or an IDE inside.
 - The virtual screen is capped at 4K (`MAX_RES=3840x2160`); the desktop still resizes to your browser window. Raising the cap costs RAM: the upstream default of 15360x8640 needs ~600 MB for the framebuffer alone.
 - No Docker daemon inside the desktop.
