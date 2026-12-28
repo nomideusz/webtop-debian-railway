@@ -1,11 +1,15 @@
-FROM linuxserver/webtop:debian-kde-e8a815ca-ls212
+FROM linuxserver/webtop:debian-kde-f017e180-ls214
 
-# Force a new apt layer for the Chromium security release. Keep the image launcher
-# when the package reinstalls its own copy. Fail if the mirror is still behind.
+# Fail the build if the security update has not reached the mirror.
+# Restore the image launcher when Chromium reinstalls its own desktop file.
+ARG SUDO_MIN=1.9.16p2-3+deb13u9
+ARG PASSWD_MIN=1:4.17.5-0+deb13u1
 ARG CHROMIUM_MIN=156.0.8078.159-1~deb13u1
 RUN apt-get update \
- && apt-get install -y --only-upgrade chromium chromium-common chromium-l10n \
+ && DEBIAN_FRONTEND=noninteractive apt-get install -y --only-upgrade sudo chromium chromium-common chromium-l10n \
  && rm -rf /var/lib/apt/lists/* \
+ && dpkg --compare-versions "$(dpkg-query -W -f='${Version}' sudo)" ge "$SUDO_MIN" \
+ && dpkg --compare-versions "$(dpkg-query -W -f='${Version}' passwd)" ge "$PASSWD_MIN" \
  && dpkg --compare-versions "$(dpkg-query -W -f='${Version}' chromium)" ge "$CHROMIUM_MIN" \
  && sed -i 's#^Exec=[^ ]*#Exec=/usr/local/bin/wrapped-chromium#g' /usr/share/applications/chromium.desktop
 
